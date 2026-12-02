@@ -34,3 +34,4 @@ use the editor.
 - Use one shared message workspace for all three tabs; each tab retains its state during switching.
 - Route AI generation and revision through one public POST TanStack server function with validated inputs; this is the supported edge-runtime equivalent of the requested single edge function.
 - Keep deterministic message rules, mode-specific bold parsing, and safe email clipboard formatting in a browser-safe shared module so rendering and copying share testable formatting rules.
+- Keep Minutes-specific list parsing shared between React rendering and rich clipboard HTML; semantic paragraphs and flat lists must stay consistent without affecting other tabs.

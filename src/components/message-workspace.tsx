@@ -19,6 +19,7 @@ import {
   emailHtml,
   boldParts,
   plainMessage,
+  minutesBlocks,
   type MessageInput,
   type MessageMode,
   type MessageTab,
@@ -49,7 +50,42 @@ function BoldText({ text, mode }: { text: string; mode: MessageMode }) {
   );
 }
 
-function MessageOutput({ message, mode }: { message: string; mode: MessageMode }) {
+function MessageOutput({
+  message,
+  mode,
+  tab,
+}: {
+  message: string;
+  mode: MessageMode;
+  tab: MessageTab;
+}) {
+  if (tab === "minutes" && mode === "email")
+    return (
+      <div className="message-email">
+        {minutesBlocks(message).map((block, index) => {
+          if (block.type === "paragraph")
+            return (
+              <p className="mb-3.5" key={index}>
+                <BoldText text={block.lines.join("\n")} mode={mode} />
+              </p>
+            );
+          const items = block.lines.map((line, i) => (
+            <li key={i}>
+              <BoldText text={line} mode={mode} />
+            </li>
+          ));
+          return block.type === "bullets" ? (
+            <ul key={index} className="mb-3.5 list-disc pl-6">
+              {items}
+            </ul>
+          ) : (
+            <ol key={index} className="mb-3.5 list-decimal pl-6">
+              {items}
+            </ol>
+          );
+        })}
+      </div>
+    );
   if (mode === "chat")
     return (
       <div className="message-text">
@@ -159,7 +195,7 @@ export function MessageWorkspace({ tab }: { tab: MessageTab }) {
         try {
           await navigator.clipboard.write([
             new ClipboardItem({
-              "text/html": new Blob([emailHtml(message)], { type: "text/html" }),
+              "text/html": new Blob([emailHtml(message, tab)], { type: "text/html" }),
               "text/plain": new Blob([copyText], { type: "text/plain" }),
             }),
           ]);
@@ -328,7 +364,7 @@ export function MessageWorkspace({ tab }: { tab: MessageTab }) {
           aria-busy={busy}
         >
           {message ? (
-            <MessageOutput message={message} mode={outputMode} />
+            <MessageOutput message={message} mode={outputMode} tab={tab} />
           ) : (
             <>
               <span className="empty-icon">

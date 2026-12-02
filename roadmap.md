@@ -6,3 +6,6 @@
 
 - [x] Update greeting punctuation and closing paragraph spacing; verify Email and Chat copying.
 - [x] Rename the application to PayPro Message Enhancer without changing message greetings.
+
+- [x] Update Minutes-only consolidated topics, numbered actions, and semantic email list formatting.
+- [x] Verify Minutes email/chat generation and copying while preserving other tabs.

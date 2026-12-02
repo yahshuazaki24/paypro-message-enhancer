@@ -6,6 +6,7 @@ import {
   emailHtml,
   enforceEnvelope,
   messageInputSchema,
+  minutesBlocks,
   plainMessage,
   warmClosing,
   type MessageInput,
@@ -21,6 +22,40 @@ const input: MessageInput = {
   instructions: "",
 };
 describe("Message rules", () => {
+  it("requests 3-6 consolidated topics with 1-4 flat bullets", () => {
+    const prompt = buildSystemPrompt({ ...input, tab: "minutes" });
+    expect(prompt).toContain("3-6 topics");
+    expect(prompt).toContain("1-4 short bullets");
+    expect(prompt).toContain("Merge duplicate or related points");
+    expect(prompt).toContain("no nested or indented bullets");
+  });
+  it("requires TBD for absent action owners and deadlines", () => {
+    const prompt = buildSystemPrompt({ ...input, tab: "minutes" });
+    expect(prompt).toContain('write "TBD" in that slot');
+    expect(prompt).toContain('Do NOT use "[PERSON]" or "[DEADLINE]" here');
+  });
+  it("groups flat numbered actions without changing their facts", () => {
+    const blocks = minutesBlocks(
+      "1. Send attendance - Ana - December 5, 2026\n2. Approve PHP 12500 - TBD - TBD",
+    );
+    expect(blocks).toEqual([
+      {
+        type: "numbered",
+        lines: ["Send attendance - Ana - December 5, 2026", "Approve PHP 12500 - TBD - TBD"],
+      },
+    ]);
+  });
+  it("copies Minutes as semantic paragraphs, flat lists and bold without tables", () => {
+    const html = emailHtml(
+      "YAHSHUA day, Maria!\n\nHere's our discussion summary:\n\n**Payroll**\n- Amount is **PHP 12500**.\n\n**Action Items**\n1. Approve payroll - Ana - **December 5, 2026**",
+      "minutes",
+    );
+    expect(html).toContain("<p ");
+    expect(html).toContain("<ul ");
+    expect(html).toContain("<ol ");
+    expect(html).toContain("<strong>PHP 12500</strong>");
+    expect(html).not.toContain("<table");
+  });
   it("requires a client name", () => {
     expect(canGenerate(" ", input.draft)).toBe(false);
     expect(canGenerate("Maria", input.draft)).toBe(true);
@@ -111,7 +146,7 @@ describe("Message rules", () => {
   });
   it("requires minutes discussion opening", () => {
     expect(enforceEnvelope("Discussed payroll.", "Maria", "minutes").split("\n\n")[1]).toBe(
-      "Here's our discussion summary",
+      "Here's our discussion summary:",
     );
   });
   it("bolds the minutes Action Items heading", () => {
@@ -124,9 +159,7 @@ describe("Message rules", () => {
     ).toContain("**Action Items**");
   });
   it("requires minutes tasks with people and deadlines", () => {
-    expect(buildSystemPrompt({ ...input, tab: "minutes" })).toContain(
-      "Task | Person Responsible | Deadline",
-    );
+    expect(buildSystemPrompt({ ...input, tab: "minutes" })).toContain("Task - Owner - Deadline");
   });
   it("includes selected Final follow-up", () => {
     expect(buildSystemPrompt({ ...input, tab: "followups", followup: "Final" })).toContain(
