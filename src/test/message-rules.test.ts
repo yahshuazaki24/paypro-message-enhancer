@@ -34,7 +34,7 @@ describe("Message rules", () => {
   });
   it("starts with the exact client greeting", () => {
     expect(enforceEnvelope(input.draft, input.client).split("\n")[0]).toBe(
-      "YAHSHUA day, Maria Santos,",
+      "YAHSHUA day, Maria Santos!",
     );
   });
   it("ends exactly with the sign-off and nothing after it", () => {
@@ -46,7 +46,7 @@ describe("Message rules", () => {
     it(`includes the warm closing immediately before the final line for ${tab}`, () => {
       expect(
         enforceEnvelope("Ready.", "Maria", tab).endsWith(
-          `${warmClosing}\nThank you and GOD bless!`,
+          `${warmClosing}\n\nThank you and GOD bless!`,
         ),
       ).toBe(true);
     });
@@ -57,6 +57,30 @@ describe("Message rules", () => {
         warmClosing,
       ),
     ).toHaveLength(2);
+  });
+  for (const mode of ["email", "chat"] as const) {
+    for (const tab of ["concerns", "followups", "minutes"] as const) {
+      it(`uses the exclamation greeting in ${mode} ${tab}`, () => {
+        expect(buildSystemPrompt({ ...input, mode, tab })).toContain(
+          'Start exactly with "YAHSHUA day, Maria Santos!"',
+        );
+        expect(
+          enforceEnvelope("YAHSHUA day, Maria Santos,\n\nReady.", input.client, tab, mode).split(
+            "\n",
+          )[0],
+        ).toBe("YAHSHUA day, Maria Santos!");
+      });
+      it(`preserves one blank closing line in ${mode} ${tab} plain copying`, () => {
+        const result = enforceEnvelope("Ready.", input.client, tab, mode);
+        expect(plainMessage(result, mode)).toContain(`${warmClosing}\n\nThank you and GOD bless!`);
+        expect(buildSystemPrompt({ ...input, mode, tab })).toContain("Always put one blank line");
+      });
+    }
+  }
+  it("preserves the greeting and separate closing paragraphs in rich email copying", () => {
+    const html = emailHtml(enforceEnvelope("Ready.", input.client));
+    expect(html).toContain("YAHSHUA day, Maria Santos!<br><br>");
+    expect(html).toContain("We'll always be happy to help.<br><br>Thank you and GOD bless!");
   });
   it("preserves concrete amounts and dates", () => {
     expect(enforceEnvelope(input.draft, input.client)).toContain("₱12,500 due December 5, 2026.");

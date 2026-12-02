@@ -8,13 +8,13 @@ import type { MessageTab } from "@/lib/message-rules";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "YAHSHUA Message Generator | Client Communications" },
+      { title: "PayPro Message Enhancer | Client Communications" },
       {
         name: "description",
         content:
           "Enhance payroll client emails, follow-ups, and meeting action items with professional, warm messages.",
       },
-      { property: "og:title", content: "YAHSHUA Message Generator | Client Communications" },
+      { property: "og:title", content: "PayPro Message Enhancer | Client Communications" },
       {
         property: "og:description",
         content: "Thoughtful emails, follow-ups, and meeting notes for payroll consultants.",
@@ -36,8 +36,8 @@ function Index() {
   return (
     <main className="app-shell">
       <header className="page-header">
-        <div className="brand-eyebrow">YAHSHUA · CLIENT COMMUNICATIONS</div>
-        <h1>YAHSHUA Message Generator</h1>
+        <div className="brand-eyebrow">PAYPRO · CLIENT COMMUNICATIONS</div>
+        <h1>PayPro Message Enhancer</h1>
         <p>Clear, thoughtful messages. The same facts, a better way to say them.</p>
       </header>
       <nav className="tab-bar" role="tablist" aria-label="Message type">
@@ -73,7 +73,7 @@ function Index() {
           <MessageWorkspace tab={id} />
         </div>
       ))}
-      <footer className="footer">YAHSHUA Message Generator</footer>
+      <footer className="footer">PayPro Message Enhancer</footer>
     </main>
   );
 }
