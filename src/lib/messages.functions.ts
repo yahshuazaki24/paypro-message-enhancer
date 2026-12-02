@@ -45,7 +45,7 @@ export const enhanceMessage = createServerFn({ method: "POST" })
           message: "",
           error: "The AI didn’t return a complete message. Your draft has been preserved.",
         };
-      return { message: enforceEnvelope(message, data.client, data.sender), error: "" };
+      return { message: enforceEnvelope(message, data.client, data.tab, data.mode), error: "" };
     } catch (error) {
       if (error instanceof GatewayError) {
         console.error("Message AI failure", { code: error.code, ids: error.ids });

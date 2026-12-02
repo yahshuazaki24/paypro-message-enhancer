@@ -17,6 +17,8 @@ import { enhanceMessage } from "@/lib/messages.functions";
 import {
   canGenerate,
   emailHtml,
+  boldParts,
+  plainMessage,
   type MessageInput,
   type MessageMode,
   type MessageTab,
@@ -37,8 +39,23 @@ const tabContent = {
   },
 };
 
+function BoldText({ text, mode }: { text: string; mode: MessageMode }) {
+  return (
+    <>
+      {boldParts(text, mode).map((part, index) =>
+        part.bold ? <strong key={index}>{part.text}</strong> : part.text,
+      )}
+    </>
+  );
+}
+
 function MessageOutput({ message, mode }: { message: string; mode: MessageMode }) {
-  if (mode === "chat") return <div className="message-text">{message}</div>;
+  if (mode === "chat")
+    return (
+      <div className="message-text">
+        <BoldText text={message} mode={mode} />
+      </div>
+    );
   const blocks: { type: "text" | "table"; lines: string[] }[] = [];
   for (const line of message.split("\n")) {
     const type = line.includes(" | ") ? "table" : "text";
@@ -51,14 +68,16 @@ function MessageOutput({ message, mode }: { message: string; mode: MessageMode }
       {blocks.map((block, index) =>
         block.type === "text" ? (
           <div key={index} className="message-text">
-            {block.lines.join("\n")}
+            <BoldText text={block.lines.join("\n")} mode={mode} />
           </div>
         ) : (
           <table className="message-table" key={index}>
             <thead>
               <tr>
                 {block.lines[0]?.split("|").map((cell, i) => (
-                  <th key={i}>{cell.trim()}</th>
+                  <th key={i}>
+                    <BoldText text={cell.trim()} mode={mode} />
+                  </th>
                 ))}
               </tr>
             </thead>
@@ -66,7 +85,9 @@ function MessageOutput({ message, mode }: { message: string; mode: MessageMode }
               {block.lines.slice(1).map((line, i) => (
                 <tr key={i}>
                   {line.split("|").map((cell, j) => (
-                    <td key={j}>{cell.trim()}</td>
+                    <td key={j}>
+                      <BoldText text={cell.trim()} mode={mode} />
+                    </td>
                   ))}
                 </tr>
               ))}
@@ -80,7 +101,6 @@ function MessageOutput({ message, mode }: { message: string; mode: MessageMode }
 
 export function MessageWorkspace({ tab }: { tab: MessageTab }) {
   const [client, setClient] = useState("");
-  const [sender, setSender] = useState("");
   const [draft, setDraft] = useState("");
   const [original, setOriginal] = useState("");
   const [followup, setFollowup] = useState<MessageInput["followup"]>("");
@@ -103,7 +123,6 @@ export function MessageWorkspace({ tab }: { tab: MessageTab }) {
           tab,
           mode: revision ? outputMode : mode,
           client,
-          sender,
           draft,
           original,
           followup,
@@ -130,6 +149,7 @@ export function MessageWorkspace({ tab }: { tab: MessageTab }) {
   }
 
   async function copy() {
+    const copyText = outputMode === "email" ? plainMessage(message, "email") : message;
     try {
       if (
         outputMode === "email" &&
@@ -140,14 +160,14 @@ export function MessageWorkspace({ tab }: { tab: MessageTab }) {
           await navigator.clipboard.write([
             new ClipboardItem({
               "text/html": new Blob([emailHtml(message)], { type: "text/html" }),
-              "text/plain": new Blob([message], { type: "text/plain" }),
+              "text/plain": new Blob([copyText], { type: "text/plain" }),
             }),
           ]);
         } catch {
-          await navigator.clipboard.writeText(message);
+          await navigator.clipboard.writeText(copyText);
         }
       } else {
-        await navigator.clipboard.writeText(message);
+        await navigator.clipboard.writeText(copyText);
       }
       toast.success("Copied!");
     } catch {
@@ -181,18 +201,6 @@ export function MessageWorkspace({ tab }: { tab: MessageTab }) {
                 value={client}
                 onChange={(e) => setClient(e.target.value)}
                 placeholder="e.g. Maria Santos"
-                disabled={busy}
-              />
-            </label>
-            <label className="field">
-              <span className="field-label">
-                Sender Name <span className="optional">optional</span>
-              </span>
-              <input
-                maxLength={200}
-                value={sender}
-                onChange={(e) => setSender(e.target.value)}
-                placeholder="Your name"
                 disabled={busy}
               />
             </label>

@@ -33,4 +33,4 @@ use the editor.
 - Keep message drafts and approval state in React memory only; this app intentionally has no user accounts or persisted messages.
 - Use one shared message workspace for all three tabs; each tab retains its state during switching.
 - Route AI generation and revision through one public POST TanStack server function with validated inputs; this is the supported edge-runtime equivalent of the requested single edge function.
-- Keep deterministic message rules and safe email clipboard formatting in a browser-safe shared module so their invariants can be tested independently of inference.
+- Keep deterministic message rules, mode-specific bold parsing, and safe email clipboard formatting in a browser-safe shared module so rendering and copying share testable formatting rules.
