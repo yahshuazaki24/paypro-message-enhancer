@@ -138,6 +138,7 @@ function MessageOutput({
 export function MessageWorkspace({ tab }: { tab: MessageTab }) {
   const [client, setClient] = useState("");
   const [draft, setDraft] = useState("");
+  const [meetingTopic, setMeetingTopic] = useState("");
   const [original, setOriginal] = useState("");
   const [followup, setFollowup] = useState<MessageInput["followup"]>("");
   const [mode, setMode] = useState<MessageMode>("email");
@@ -151,7 +152,7 @@ export function MessageWorkspace({ tab }: { tab: MessageTab }) {
   const content = tabContent[tab];
 
   async function generate(revision = false) {
-    if (busy || !canGenerate(client, draft) || (revision && !instructions.trim())) return;
+    if (busy || !canGenerate(client, draft, tab, meetingTopic) || (revision && !instructions.trim())) return;
     setBusy(true);
     try {
       const result = await enhance({
@@ -159,6 +160,7 @@ export function MessageWorkspace({ tab }: { tab: MessageTab }) {
           tab,
           mode: revision ? outputMode : mode,
           client,
+          ...(tab === "minutes" ? { meetingTopic } : {}),
           draft,
           original,
           followup,
@@ -285,6 +287,21 @@ export function MessageWorkspace({ tab }: { tab: MessageTab }) {
               </select>
             </label>
           )}
+          {tab === "minutes" && (
+            <label className="field">
+              <span className="field-label">
+                Meeting Topic Name <span className="required">*</span>
+              </span>
+              <input
+                required
+                maxLength={200}
+                value={meetingTopic}
+                onChange={(e) => setMeetingTopic(e.target.value)}
+                placeholder="e.g., Payroll Parallel Run"
+                disabled={busy}
+              />
+            </label>
+          )}
           <label className="field">
             <span className="field-label">
               {content.draftLabel} <span className="required">*</span>
@@ -329,7 +346,7 @@ export function MessageWorkspace({ tab }: { tab: MessageTab }) {
           <Button
             type="submit"
             className="generate-button"
-            disabled={!canGenerate(client, draft) || busy}
+            disabled={!canGenerate(client, draft, tab, meetingTopic) || busy}
           >
             {busy && !revising ? <LoaderCircle className="animate-spin" /> : <Sparkles />}
             {busy && !revising ? "Generating…" : "Generate Message"}

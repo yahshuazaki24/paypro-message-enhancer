@@ -9,3 +9,6 @@
 
 - [x] Update Minutes-only consolidated topics, numbered actions, and semantic email list formatting.
 - [x] Verify Minutes email/chat generation and copying while preserving other tabs.
+
+- [x] Add the required Minutes meeting topic and pass it through generation and revisions.
+- [x] Verify the Minutes thank-you paragraph, ordering, and rich/plain copies in Email and Chat.

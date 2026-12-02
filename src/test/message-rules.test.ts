@@ -15,6 +15,7 @@ const input: MessageInput = {
   tab: "concerns",
   mode: "email",
   client: "Maria Santos",
+  meetingTopic: "Payroll Parallel Run",
   draft: "Payroll is ₱12,500 due December 5, 2026.",
   original: "",
   followup: "",
@@ -22,6 +23,45 @@ const input: MessageInput = {
   instructions: "",
 };
 describe("Message rules", () => {
+  it("requires a filled meeting topic only for Minutes generation", () => {
+    expect(canGenerate(input.client, input.draft, "minutes", "")).toBe(false);
+    expect(canGenerate(input.client, input.draft, "minutes", "   ")).toBe(false);
+    expect(canGenerate(input.client, input.draft, "minutes", input.meetingTopic)).toBe(true);
+    expect(messageInputSchema.safeParse({ ...input, tab: "minutes", meetingTopic: " " }).success).toBe(false);
+    expect(messageInputSchema.safeParse({ ...input, tab: "minutes", meetingTopic: undefined }).success).toBe(false);
+    expect(messageInputSchema.safeParse({ ...input, tab: "minutes" }).success).toBe(true);
+    for (const tab of ["concerns", "followups"] as const) {
+      expect(canGenerate(input.client, input.draft, tab)).toBe(true);
+      expect(messageInputSchema.safeParse({ ...input, tab, meetingTopic: "" }).success).toBe(true);
+    }
+  });
+  for (const mode of ["email", "chat"] as const) {
+    it(`preserves the exact Minutes topic in its own paragraph in ${mode} output and copying`, () => {
+      const topic = "PayPro Payroll Parallel Run & Q4 Review";
+      const thankYou = `Thank you for your time to meet with us today for our ${topic}.`;
+      const output = enforceEnvelope(
+        `YAHSHUA day, Maria Santos!\n\n${thankYou}\n\nHere's our discussion summary:\n\n**Payroll**\n- Review **December 5, 2026**.\n\n**Action Items**\n1. Review payroll - Ana - TBD`,
+        input.client, "minutes", mode, topic,
+      );
+      expect(output.startsWith(`YAHSHUA day, Maria Santos!\n\n${thankYou}\n\nHere's our discussion summary:\n\n`)).toBe(true);
+      expect(output.split(thankYou)).toHaveLength(2);
+      expect(plainMessage(output, mode)).toContain(`\n\n${thankYou}\n\n`);
+      expect(output.endsWith(`${warmClosing}\n\nThank you and GOD bless!`)).toBe(true);
+      expect(minutesBlocks(output).slice(0, 3).map((block) => block.lines)).toEqual([
+        ["YAHSHUA day, Maria Santos!"], [thankYou], ["Here's our discussion summary:"],
+      ]);
+      if (mode === "email") {
+        expect(emailHtml(output, "minutes")).toContain(`>Thank you for your time to meet with us today for our PayPro Payroll Parallel Run &amp; Q4 Review.</p>`);
+      } else {
+        expect(output).toContain("*Action Items*");
+        expect(output).not.toContain("**");
+      }
+    });
+  }
+  it("does not add a meeting thank-you paragraph to the other tabs", () => {
+    for (const tab of ["concerns", "followups"] as const)
+      expect(enforceEnvelope("Ready.", input.client, tab, "email", input.meetingTopic)).not.toContain("Thank you for your time to meet");
+  });
   it("requests 3-6 consolidated topics with 1-4 flat bullets", () => {
     const prompt = buildSystemPrompt({ ...input, tab: "minutes" });
     expect(prompt).toContain("3-6 topics");
@@ -145,7 +185,7 @@ describe("Message rules", () => {
     ).toBe("I would like to follow through on December payroll.");
   });
   it("requires minutes discussion opening", () => {
-    expect(enforceEnvelope("Discussed payroll.", "Maria", "minutes").split("\n\n")[1]).toBe(
+    expect(enforceEnvelope("Discussed payroll.", "Maria", "minutes", "email", input.meetingTopic).split("\n\n")[2]).toBe(
       "Here's our discussion summary:",
     );
   });
