@@ -35,3 +35,6 @@ use the editor.
 - Route AI generation and revision through one public POST TanStack server function with validated inputs; this is the supported edge-runtime equivalent of the requested single edge function.
 - Keep deterministic message rules, mode-specific bold parsing, and safe email clipboard formatting in a browser-safe shared module so rendering and copying share testable formatting rules.
 - Keep Minutes-specific list parsing shared between React rendering and rich clipboard HTML; semantic paragraphs and flat lists must stay consistent without affecting other tabs.
+- Documentation uses a separate in-memory workspace and browser text extraction, but the same public AI server function and model; this keeps the existing message rules isolated.
+- Use one GuideDocument renderer for preview and printing, with repeating table header/footer and a direct-body print portal; this prevents preview/print drift and hides the rest of the app when printing.
+- Validate guide JSON and retry malformed responses only once; require approval and no confirmation markers before printing so unresolved guides cannot be exported.

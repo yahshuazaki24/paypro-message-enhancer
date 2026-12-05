@@ -54,7 +54,7 @@ export function DocumentationWorkspace() {
   const enhance = useServerFn(enhanceMessage);
   useEffect(() => setMounted(true), []);
 
-  const ready = canGenerateGuide(title, file?.text ?? "", pasted) && product.trim().length > 0;
+  const ready = canGenerateGuide(title, file?.text ?? "", pasted);
   const canDownload = canDownloadGuide(guide, approved);
   const confirmsLeft = guide ? hasConfirm(guide) : false;
 
@@ -89,7 +89,7 @@ export function DocumentationWorkspace() {
         data: {
           tab: "documentation",
           title,
-          product,
+          product: product.trim() || defaultProduct,
           docType,
           audience,
           notes,
@@ -116,14 +116,19 @@ export function DocumentationWorkspace() {
   function download() {
     if (!canDownload) return;
     toast("Choose 'Save as PDF', and turn OFF 'Headers and footers'.");
-    const previous = document.title;
+    const titles = [...document.querySelectorAll("title")];
+    const previous = titles.map((element) => element.textContent);
     const restore = () => {
-      document.title = previous;
+      titles.forEach((element, index) => { element.textContent = previous[index] ?? ""; });
       window.removeEventListener("afterprint", restore);
     };
-    document.title = title.trim();
     window.addEventListener("afterprint", restore);
-    window.setTimeout(() => window.print(), 600);
+    window.setTimeout(() => {
+      const filename = guide?.title ?? title.trim();
+      titles.forEach((element) => { element.textContent = filename; });
+      document.title = filename;
+      window.print();
+    }, 600);
   }
 
   const approveButton = (
@@ -181,7 +186,7 @@ export function DocumentationWorkspace() {
               disabled={busy}
             />
           </label>
-          <div className="name-fields">
+          <div className="doc-select-fields">
             <label className="field">
               <span className="field-label">Document Type</span>
               <select
@@ -240,14 +245,16 @@ export function DocumentationWorkspace() {
               {file && (
                 <span className="doc-file-chip">
                   {file.name}
-                  <button
+                  <Button
                     type="button"
+                    variant="ghost"
+                    size="icon"
                     aria-label="Remove file"
                     onClick={() => setFile(null)}
                     disabled={busy}
                   >
                     <X />
-                  </button>
+                  </Button>
                 </span>
               )}
             </div>

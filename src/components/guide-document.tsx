@@ -13,7 +13,7 @@ function Inline({ text }: { text: string }) {
     <>
       {guideInline(text).map((part, i) =>
         part.kind === "bold" ? (
-          <strong key={i}>{part.text}</strong>
+          <strong key={i}><Inline text={part.text} /></strong>
         ) : part.kind === "confirm" ? (
           <mark key={i} className="g-confirm">
             {part.text}

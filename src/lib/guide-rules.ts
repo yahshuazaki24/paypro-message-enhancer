@@ -67,7 +67,7 @@ export function canGenerateGuide(title: string, fileText: string, pasted: string
 }
 
 export function guideEyebrow(product: string, docType: DocumentInput["docType"]) {
-  return `${product.trim().toUpperCase()} · ${docType === "User Manual" ? "USER MANUAL" : "HELP GUIDE"}`;
+  return `${product.trim()} · ${docType === "User Manual" ? "USER MANUAL" : "HELP GUIDE"}`;
 }
 
 /** Every text the printed guide shows (not the confirmation/omitted review lists). */
@@ -87,11 +87,11 @@ export function guideVisibleText(guide: Guide) {
 }
 
 export function hasConfirm(guide: Guide) {
-  return guideVisibleText(guide).some((value) => /\[CONFIRM:/i.test(value));
+  return [...guideVisibleText(guide), ...guide.needs_confirmation].some((value) => /\[CONFIRM:/i.test(value));
 }
 
 export function canDownloadGuide(guide: Guide | null, approved: boolean) {
-  return Boolean(guide) && approved && !hasConfirm(guide as Guide);
+  return guide !== null && approved && !hasConfirm(guide);
 }
 
 export function guideSummary(guide: Guide) {
@@ -123,7 +123,8 @@ export function parseGuideJson(raw: string): Guide | null {
   if (first < 0 || last <= first) return null;
   try {
     const parsed = guideSchema.safeParse(JSON.parse(cleaned.slice(first, last + 1)));
-    return parsed.success ? parsed.data : null;
+    if (!parsed.success || !parsed.data.title.trim() || !parsed.data.parts.some((part) => part.sections.length > 0)) return null;
+    return parsed.data;
   } catch {
     return null;
   }
@@ -147,10 +148,13 @@ export function finalizeGuide(guide: Guide, input: DocumentInput): Guide {
 
 export const supportDetailRows = [
   "Company name",
-  "Name of the person affected (and employee ID, if an employee)",
-  "Where it happens (Android app / iPhone app / Web browser)",
+  "Name of the person who can't sign in (and employee ID, if an employee)",
+  "Email used to sign in",
+  "Where it happens",
+  "Phone model and app version (if mobile)",
   "Exact error message (a screenshot helps)",
-  "Date and time it happened",
+  "Date and time of the last attempt",
+  "Status on Portal Access › Account claims (HR)",
   "What you have already tried",
 ];
 

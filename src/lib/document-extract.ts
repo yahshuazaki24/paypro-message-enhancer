@@ -26,7 +26,7 @@ export async function extractFileText(file: File) {
       );
     }
     const text = pages.join("\n\n").trim();
-    if (text.replace(/\s/g, "").length < 20) throw new ScannedFileError("scanned");
+    if (!text.trim()) throw new ScannedFileError("scanned");
     return text;
   }
   throw new Error("unsupported");

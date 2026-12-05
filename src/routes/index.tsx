@@ -1,8 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { ClipboardList, Mail, Send } from "lucide-react";
+import { BookOpen, ClipboardList, Mail, Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { MessageWorkspace } from "@/components/message-workspace";
+import { DocumentationWorkspace } from "@/components/documentation-workspace";
 import type { MessageTab } from "@/lib/message-rules";
 
 export const Route = createFileRoute("/")({
@@ -29,10 +30,11 @@ const tabs = [
   { id: "concerns", label: "Email Concerns", icon: Mail },
   { id: "followups", label: "Email Follow-Ups", icon: Send },
   { id: "minutes", label: "Minutes & Action Items", icon: ClipboardList },
+  { id: "documentation", label: "Documentation", icon: BookOpen },
 ] as const;
 
 function Index() {
-  const [tab, setTab] = useState<MessageTab>("concerns");
+  const [tab, setTab] = useState<MessageTab | "documentation">("concerns");
   return (
     <main className="app-shell">
       <header className="page-header">
@@ -55,7 +57,7 @@ function Index() {
             onKeyDown={(e) => {
               if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
                 e.preventDefault();
-                const next = tabs[(index + (e.key === "ArrowRight" ? 1 : 2)) % 3];
+                const next = tabs[(index + (e.key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length];
                 if (next) {
                   setTab(next.id);
                   document.getElementById(`tab-${next.id}`)?.focus();
@@ -70,7 +72,7 @@ function Index() {
       </nav>
       {tabs.map(({ id }) => (
         <div key={id} hidden={id !== tab}>
-          <MessageWorkspace tab={id} />
+          {id === "documentation" ? <DocumentationWorkspace /> : <MessageWorkspace tab={id} />}
         </div>
       ))}
       <footer className="footer">PayPro Message Enhancer</footer>
