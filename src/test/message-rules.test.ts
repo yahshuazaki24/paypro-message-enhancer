@@ -18,7 +18,6 @@ const input: MessageInput = {
   meetingTopic: "Payroll Parallel Run",
   draft: "Payroll is ₱12,500 due December 5, 2026.",
   original: "",
-  followup: "",
   current: "",
   instructions: "",
 };
@@ -201,9 +200,11 @@ describe("Message rules", () => {
   it("requires minutes tasks with people and deadlines", () => {
     expect(buildSystemPrompt({ ...input, tab: "minutes" })).toContain("Task - Owner - Deadline");
   });
-  it("includes selected Final follow-up", () => {
-    expect(buildSystemPrompt({ ...input, tab: "followups", followup: "Final" })).toContain(
-      "follow-up (Final)",
+  it("does not request or accept a follow-up number", () => {
+    const prompt = buildSystemPrompt({ ...input, tab: "followups" });
+    expect(prompt).not.toMatch(/\b(?:1st|2nd|3rd|Final)\b/);
+    expect(messageInputSchema.parse({ ...input, tab: "followups", followup: "Final" })).not.toHaveProperty(
+      "followup",
     );
   });
   it("requests selective email bold for all requested categories", () => {

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import {
   Check,
@@ -140,7 +140,6 @@ export function MessageWorkspace({ tab }: { tab: MessageTab }) {
   const [draft, setDraft] = useState("");
   const [meetingTopic, setMeetingTopic] = useState("");
   const [original, setOriginal] = useState("");
-  const [followup, setFollowup] = useState<MessageInput["followup"]>("");
   const [mode, setMode] = useState<MessageMode>("email");
   const [outputMode, setOutputMode] = useState<MessageMode>("email");
   const [message, setMessage] = useState("");
@@ -148,8 +147,19 @@ export function MessageWorkspace({ tab }: { tab: MessageTab }) {
   const [revising, setRevising] = useState(false);
   const [instructions, setInstructions] = useState("");
   const [busy, setBusy] = useState(false);
+  const revisionInput = useRef<HTMLTextAreaElement>(null);
   const enhance = useServerFn(enhanceMessage);
   const content = tabContent[tab];
+
+  useEffect(() => {
+    if (!revising) return;
+    const frame = window.requestAnimationFrame(() => {
+      const input = revisionInput.current;
+      input?.focus({ preventScroll: true });
+      input?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [revising]);
 
   async function generate(revision = false) {
     if (busy || !canGenerate(client, draft, tab, meetingTopic) || (revision && !instructions.trim())) return;
@@ -163,7 +173,6 @@ export function MessageWorkspace({ tab }: { tab: MessageTab }) {
           ...(tab === "minutes" ? { meetingTopic } : {}),
           draft,
           original,
-          followup,
           current: revision ? message : "",
           instructions: revision ? instructions : "",
         },
@@ -256,35 +265,6 @@ export function MessageWorkspace({ tab }: { tab: MessageTab }) {
                 placeholder="Paste the client’s message for context…"
                 disabled={busy}
               />
-            </label>
-          )}
-          {tab === "followups" && (
-            <label className="field">
-              <span className="field-label">
-                Follow-up number <span className="optional">optional</span>
-              </span>
-              <select
-                value={followup}
-                disabled={busy}
-                onChange={(e) => {
-                  const value = e.target.value;
-                  if (
-                    value === "" ||
-                    value === "1st" ||
-                    value === "2nd" ||
-                    value === "3rd" ||
-                    value === "Final"
-                  )
-                    setFollowup(value);
-                }}
-              >
-                <option value="">Select follow-up number</option>
-                {["1st", "2nd", "3rd", "Final"].map((n) => (
-                  <option key={n} value={n}>
-                    {n}
-                  </option>
-                ))}
-              </select>
             </label>
           )}
           {tab === "minutes" && (
@@ -421,6 +401,7 @@ export function MessageWorkspace({ tab }: { tab: MessageTab }) {
             <label className="field">
               <span className="field-label">Revision instructions</span>
               <textarea
+                ref={revisionInput}
                 maxLength={10000}
                 value={instructions}
                 onChange={(e) => setInstructions(e.target.value)}
@@ -434,7 +415,7 @@ export function MessageWorkspace({ tab }: { tab: MessageTab }) {
               </Button>
               <Button disabled={busy || !instructions.trim()} onClick={() => void generate(true)}>
                 {busy ? <LoaderCircle className="animate-spin" /> : <Sparkles />}
-                {busy ? "Revising…" : "Revise Message"}
+                {busy ? "Revising…" : "Submit revision"}
               </Button>
             </div>
           </div>

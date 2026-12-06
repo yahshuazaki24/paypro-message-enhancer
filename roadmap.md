@@ -16,3 +16,6 @@
 - [x] Add Documentation inputs, browser file extraction, and guide JSON generation/revision using the existing model.
 - [x] Match the supplied guide header/footer, sections, callouts, and page breaks in one preview/print renderer.
 - [x] Verify approval/confirmation restrictions, file reading, revisions, printing, and the existing tabs.
+
+- [ ] Update the page title and compact result/revision layout across message and documentation tabs.
+- [ ] Remove follow-up numbering from the input, request, and AI prompt; verify Follow-Ups behavior.

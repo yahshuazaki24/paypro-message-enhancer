@@ -9,13 +9,13 @@ import type { MessageTab } from "@/lib/message-rules";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "PayPro Message Enhancer | Client Communications" },
+      { title: "PayPro Message Enhancer and Standard Document Generator" },
       {
         name: "description",
         content:
           "Enhance payroll client emails, follow-ups, and meeting action items with professional, warm messages.",
       },
-      { property: "og:title", content: "PayPro Message Enhancer | Client Communications" },
+      { property: "og:title", content: "PayPro Message Enhancer and Standard Document Generator" },
       {
         property: "og:description",
         content: "Thoughtful emails, follow-ups, and meeting notes for payroll consultants.",
@@ -39,7 +39,7 @@ function Index() {
     <main className="app-shell">
       <header className="page-header">
         <div className="brand-eyebrow">PAYPRO · CLIENT COMMUNICATIONS</div>
-        <h1>PayPro Message Enhancer</h1>
+        <h1>PayPro Message Enhancer and Standard Document Generator</h1>
         <p>Clear, thoughtful messages. The same facts, a better way to say them.</p>
       </header>
       <nav className="tab-bar" role="tablist" aria-label="Message type">

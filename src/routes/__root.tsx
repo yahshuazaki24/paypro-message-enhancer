@@ -82,10 +82,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "PayPro Message Enhancer" },
+      { title: "PayPro Message Enhancer and Standard Document Generator" },
       { name: "description", content: "Thoughtful client messages for payroll consultants." },
       { name: "author", content: "Lovable" },
-      { property: "og:title", content: "PayPro Message Enhancer" },
+      { property: "og:title", content: "PayPro Message Enhancer and Standard Document Generator" },
       {
         property: "og:description",
         content: "Thoughtful client messages for payroll consultants.",

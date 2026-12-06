@@ -51,8 +51,18 @@ export function DocumentationWorkspace() {
   const [preview, setPreview] = useState(false);
   const [mounted, setMounted] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
+  const revisionInput = useRef<HTMLTextAreaElement>(null);
   const enhance = useServerFn(enhanceMessage);
   useEffect(() => setMounted(true), []);
+  useEffect(() => {
+    if (!revising) return;
+    const frame = window.requestAnimationFrame(() => {
+      const input = revisionInput.current;
+      input?.focus({ preventScroll: true });
+      input?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [revising]);
 
   const ready = canGenerateGuide(title, file?.text ?? "", pasted);
   const canDownload = canDownloadGuide(guide, approved);
@@ -362,6 +372,7 @@ export function DocumentationWorkspace() {
             <label className="field">
               <span className="field-label">Revision instructions</span>
               <textarea
+                ref={revisionInput}
                 maxLength={10000}
                 value={instructions}
                 onChange={(e) => setInstructions(e.target.value)}
@@ -375,7 +386,7 @@ export function DocumentationWorkspace() {
               </Button>
               <Button disabled={busy || !instructions.trim()} onClick={() => void generate(true)}>
                 {busy ? <LoaderCircle className="animate-spin" /> : <Sparkles />}
-                {busy ? "Revising…" : "Revise Guide"}
+                {busy ? "Revising…" : "Submit revision"}
               </Button>
             </div>
           </div>

@@ -149,7 +149,7 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 26px;
-  align-items: stretch;
+  align-items: start;
 }
 .workspace-card {
   min-width: 0;
@@ -243,6 +243,7 @@
 .output-card {
   display: flex;
   flex-direction: column;
+  align-self: start;
 }
 .output-heading {
   justify-content: space-between;
@@ -261,8 +262,7 @@
   padding: 5px 9px;
 }
 .output-body {
-  flex: 1;
-  min-height: 375px;
+  flex: none;
   border: 1px solid var(--border);
   border-radius: 10px;
   padding: 22px;
@@ -332,7 +332,7 @@
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 10px;
-  margin-top: 22px;
+  margin-top: 12px;
 }
 .output-actions button {
   padding-left: 10px;
@@ -350,8 +350,8 @@
   border-radius: 5px;
 }
 .revision-panel {
-  margin-top: 24px;
-  padding-top: 20px;
+  margin-top: 12px;
+  padding-top: 12px;
   border-top: 1px solid var(--border);
 }
 .revision-panel .field {
@@ -408,9 +408,6 @@
     grid-template-columns: 1fr;
     gap: 0;
   }
-  .output-body {
-    min-height: 300px;
-  }
 }
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -449,7 +446,7 @@
 .doc-hint { font-size: 11px; color: var(--muted-foreground); margin: 9px 0; }
 .doc-source { min-height: 240px; }
 .doc-select-fields { display: block; }
-.doc-output { flex: 1; }
+.doc-output { flex: none; }
 .doc-panel { border-bottom: 1px solid var(--border); font-size: 13px; padding: 14px 0; overflow-wrap: anywhere; }
 .doc-panel summary { cursor: pointer; font-weight: 600; color: var(--primary); }
 .doc-panel p { margin: 12px 0 0; color: var(--muted-foreground); }
@@ -458,7 +455,7 @@
 .doc-result { padding-top: 24px; }
 .doc-result-title { color: var(--primary); font-weight: 650; font-size: 20px; overflow-wrap: anywhere; }
 .doc-result-summary { color: var(--muted-foreground); font-size: 13px; margin-top: 8px; }
-.doc-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.doc-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 12px; }
 .doc-actions button { min-height: 48px; }
 .doc-warning { font-size: 12px; color: var(--destructive); margin-top: 14px; }
 .guide-preview { background: var(--guide-stage); }

@@ -7,7 +7,6 @@ export const messageInputSchema = z.object({
   meetingTopic: z.string().max(200).default(""),
   draft: z.string().trim().min(1).max(30000),
   original: z.string().max(30000),
-  followup: z.enum(["", "1st", "2nd", "3rd", "Final"]),
   current: z.string().max(50000),
   instructions: z.string().max(10000),
 }).superRefine((input, ctx) => {
@@ -47,7 +46,7 @@ export function buildSystemPrompt(input: MessageInput) {
 5. Output only the final message, no explanation, subject line, code fences, or alternate versions.
 6. ${input.mode === "chat" ? "Chat mode: shorter plain text with short lines and simple '- ' lists. Use *single asterisks* for bold; no double asterisks, HTML, tables, or other markdown formatting." : "Email mode: well-structured paragraphs and simple '- ' bullet points where helpful. Use **double asterisks** for bold. No HTML or other markdown formatting."}
 7. Selectively bold key words, important dates, amounts, deadlines, menu paths, and step names. Do not over-bold; only what the reader must notice. Preserve all characters of the original facts inside bold markers.
-8. ${input.tab === "followups" ? `Write a follow-up${input.followup ? ` (${input.followup})` : ""}. The first line of the body right after the greeting must begin with "A gentle reminder" or "I would like to follow through"; choose whichever fits the content. Leave that opening phrase unbolded. Never add escalation, urgency, or commitments not in the source.` : "Write a client concern message; use the optional original client message as context without changing the facts."}`;
+8. ${input.tab === "followups" ? `Write a follow-up message. The first line of the body right after the greeting must begin with "A gentle reminder" or "I would like to follow through"; choose whichever fits the content. Leave that opening phrase unbolded. Never add escalation, urgency, or commitments not in the source.` : "Write a client concern message; use the optional original client message as context without changing the facts."}`;
 }
 
 export function boldParts(text: string, mode: MessageMode) {
